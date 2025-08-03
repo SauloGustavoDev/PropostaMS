@@ -1,4 +1,4 @@
-﻿namespace Shared.Modelos
+﻿namespace PropostaMS.Modelos
 {
     public class Erro
     {

@@ -1,4 +1,4 @@
-﻿namespace CartaoMS.Dominio.Eventos
+﻿namespace PropostaMS.Dominio.Eventos
 {
     public class PropostaCriadaEvento
     {

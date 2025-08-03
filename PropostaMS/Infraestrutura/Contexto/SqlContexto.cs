@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Shared.Modelos;
+using PropostaMS.Modelos;
 
 namespace PropostaMS.Infraestrutura.Contexto
 {
@@ -8,7 +8,8 @@ namespace PropostaMS.Infraestrutura.Contexto
         public SqlContexto(DbContextOptions<SqlContexto> option ): base( option ) {
         
         }
-        public DbSet<Proposta> Cliente { get; set; }
+        public DbSet<Cliente> Cliente { get; set; }
+        public DbSet<Erro> Erro { get; set; }
 
     }
 }

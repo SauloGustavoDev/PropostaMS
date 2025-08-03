@@ -20,6 +20,7 @@ namespace PropostaMS.Aplicacao.Servicos
             services.AddMassTransit(busConfigurator =>
             {
                 busConfigurator.AddConsumer<ClienteCriadoPropostaConsumidor>();
+                busConfigurator.AddConsumer<CriarPropostaConsumidor>();
 
                 busConfigurator.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(_config["RabbitConnection:host"], host =>
@@ -31,6 +32,10 @@ namespace PropostaMS.Aplicacao.Servicos
                     cfg.ReceiveEndpoint("cliente-criado-proposta", e =>
                     {
                         e.ConfigureConsumer<ClienteCriadoPropostaConsumidor>(ctx);
+                    });
+                    cfg.ReceiveEndpoint("gerar-proposta-cliente", e =>
+                    {
+                        e.ConfigureConsumer<CriarPropostaConsumidor>(ctx);
                     });
 
                 });

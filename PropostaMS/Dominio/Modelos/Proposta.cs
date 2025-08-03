@@ -1,7 +1,7 @@
 ﻿
-using Shared.Enum;
+using PropostaMS.Enum;
 
-namespace Shared.Modelos
+namespace PropostaMS.Modelos
 {
     public class Proposta
     {

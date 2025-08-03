@@ -1,4 +1,4 @@
-﻿namespace CartaoMS.Dominio.Eventos
+﻿namespace ClienteMS.Dominio.Eventos
 {
     public class ClienteCriadoEvento
     {

@@ -1,11 +1,12 @@
-﻿using CartaoMS.Dominio.Eventos;
+﻿using ClienteMS.Dominio.Eventos;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Polly;
 using Polly.Retry;
+using PropostaMS.Dominio.Eventos;
+using PropostaMS.Dominio.Utils;
 using PropostaMS.Infraestrutura.Contexto;
-using Shared.Enum;
-using Shared.Modelos;
+using PropostaMS.Modelos;
 
 namespace PropostaMS.Aplicacao.Servicos
 {
@@ -45,6 +46,7 @@ namespace PropostaMS.Aplicacao.Servicos
 
                 cliente = _sqlContexto.Set<Cliente>()
                 .AsNoTracking()
+                .Include(x => x.Proposta)
                 .FirstOrDefault(x => x.Id == context.Message.Id);
 
                 if (cliente == null)
@@ -52,10 +54,14 @@ namespace PropostaMS.Aplicacao.Servicos
 
                
 
-                var proposta = GerarProposta(cliente.Renda);
+                var proposta = PropostaUtils.GerarProposta(cliente.Renda);
+                if (cliente.Proposta == null || cliente.Proposta.Count == 0)
+                    cliente.Proposta = new List<Proposta>();
+                cliente.Proposta.Add(proposta);
                 await _retryPolicy.ExecuteAsync(async () =>
                 {
                     await _sqlContexto.AddAsync(proposta);
+                    _sqlContexto.Update(cliente);
                     await _sqlContexto.SaveChangesAsync();
                 });
 
@@ -66,42 +72,21 @@ namespace PropostaMS.Aplicacao.Servicos
             {
                 _logger.LogError(ex, "Erro ao processar ClienteCriadoEvento");
 
-                await _sqlContexto.AddAsync(SalvaErro(context.Message.Id, context.Message.GetType().Name, ex.Message, ex.StackTrace));
+                await _sqlContexto.AddAsync(PropostaUtils.SalvaErro(context.Message.Id, context.Message.GetType().Name, ex.Message, ex.StackTrace));
                 await _retryPolicy.ExecuteAsync(() => _sqlContexto.SaveChangesAsync());
 
                 await _retryPolicy.ExecuteAsync(() =>
                        _bus.Publish(new PropostaFalhaEvento
                        {
-                           ClienteId = context.Message.Id,
-                           Motivo = ex.Message,
-                           DataOcorrencia = DateTime.Now
+                           ClienteId = context.Message.Id
                        })
                    );
 
             }
 
         }
-        private Proposta GerarProposta(decimal renda)
-        {
-            return new Proposta
-            {
-                Id = Guid.NewGuid(),
-                ValorOfertado = renda * 10,
-                Status = StatusProposta.Pendente
-            };
-        }
+       
 
-        private Erro SalvaErro(Guid id, string tipo, string mensagem, string trace)
-        {
-            return new Erro
-            {
-                Id = Guid.NewGuid(),
-                ClienteId = id,
-                Tipo = tipo,
-                DtErro = DateTime.Now,
-                Mensagem = mensagem,
-                StackTrace = trace
-            };
-        }
+       
     }
 }
