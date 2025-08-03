@@ -1,6 +1,5 @@
 ﻿using PropostaMS.Enum;
 using PropostaMS.Modelos;
-
 namespace PropostaMS.Dominio.Utils
 {
     public static class PropostaUtils

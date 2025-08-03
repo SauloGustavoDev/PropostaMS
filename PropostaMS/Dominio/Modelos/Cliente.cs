@@ -1,5 +1,4 @@
-﻿
-namespace PropostaMS.Modelos
+﻿namespace PropostaMS.Modelos
 {
     public class Cliente
     {

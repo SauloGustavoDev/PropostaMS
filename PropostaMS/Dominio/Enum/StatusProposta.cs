@@ -1,5 +1,4 @@
-﻿
-namespace PropostaMS.Enum
+﻿namespace PropostaMS.Enum
 {
     public enum StatusProposta
     {

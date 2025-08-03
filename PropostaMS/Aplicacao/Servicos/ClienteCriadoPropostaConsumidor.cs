@@ -1,13 +1,11 @@
-﻿using ClienteMS.Dominio.Eventos;
-using MassTransit;
+﻿using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Polly;
 using Polly.Retry;
-using PropostaMS.Dominio.Eventos;
 using PropostaMS.Dominio.Utils;
 using PropostaMS.Infraestrutura.Contexto;
 using PropostaMS.Modelos;
-
+using Rabbit.Dominio.Eventos;
 namespace PropostaMS.Aplicacao.Servicos
 {
     public class ClienteCriadoPropostaConsumidor : IConsumer<ClienteCriadoEvento>
@@ -33,7 +31,6 @@ namespace PropostaMS.Aplicacao.Servicos
                         _logger.LogWarning(exception, $"Erro ao publicar evento (tentativa {retryCount}). Tentando novamente em {timeSpan.TotalSeconds} segundos.");
                     });
         }
-
         public async Task Consume(ConsumeContext<ClienteCriadoEvento> context)
         {
             Cliente cliente;
@@ -52,7 +49,7 @@ namespace PropostaMS.Aplicacao.Servicos
                 if (cliente == null)
                     throw new Exception($"Cliente com Id {context.Message.Id} não encontrado.");
 
-               
+
 
                 var proposta = PropostaUtils.GerarProposta(cliente.Renda);
                 if (cliente.Proposta == null || cliente.Proposta.Count == 0)
@@ -85,8 +82,5 @@ namespace PropostaMS.Aplicacao.Servicos
             }
 
         }
-       
-
-       
     }
 }

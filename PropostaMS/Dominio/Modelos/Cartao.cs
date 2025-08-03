@@ -1,7 +1,4 @@
-﻿
-
-using PropostaMS.Enum;
-
+﻿using PropostaMS.Enum;
 namespace PropostaMS.Modelos
 {
     public class Cartao

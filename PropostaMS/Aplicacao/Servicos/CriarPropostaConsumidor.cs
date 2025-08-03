@@ -2,12 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Polly;
 using Polly.Retry;
-using PropostaMS.Dominio.Evento;
-using PropostaMS.Dominio.Eventos;
 using PropostaMS.Dominio.Utils;
 using PropostaMS.Infraestrutura.Contexto;
 using PropostaMS.Modelos;
-
+using Rabbit.Dominio.Eventos;
 namespace PropostaMS.Aplicacao.Servicos
 {
     public class CriarPropostaConsumidor : IConsumer<CriarPropostaEvento>
@@ -33,7 +31,6 @@ namespace PropostaMS.Aplicacao.Servicos
                         _logger.LogWarning(exception, $"Erro ao publicar evento (tentativa {retryCount}). Tentando novamente em {timeSpan.TotalSeconds} segundos.");
                     });
         }
-
         public async Task Consume(ConsumeContext<CriarPropostaEvento> context)
         {
             Cliente cliente;
@@ -43,10 +40,10 @@ namespace PropostaMS.Aplicacao.Servicos
                 cliente = _sqlContexto.Set<Cliente>()
                 .AsNoTracking()
                 .Include(x => x.Proposta)
-                .FirstOrDefault(x => x.Id == context.Message.idCliente);
+                .FirstOrDefault(x => x.Id == context.Message.IdCliente);
 
                 if (cliente == null)
-                    throw new Exception($"Cliente com Id {context.Message.idCliente} não encontrado.");
+                    throw new Exception($"Cliente com Id {context.Message.IdCliente} não encontrado.");
 
 
 
@@ -61,14 +58,12 @@ namespace PropostaMS.Aplicacao.Servicos
                     await _sqlContexto.SaveChangesAsync();
                 });
 
-                await _retryPolicy.ExecuteAsync(() => _bus.Publish(new PropostaCriadaEvento { Id = proposta.Id }));
-
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao processar ClienteCriadoEvento");
 
-                await _sqlContexto.AddAsync(PropostaUtils.SalvaErro(context.Message.idCliente, context.Message.GetType().Name, ex.Message, ex.StackTrace));
+                await _sqlContexto.AddAsync(PropostaUtils.SalvaErro(context.Message.IdCliente, context.Message.GetType().Name, ex.Message, ex.StackTrace));
                 await _retryPolicy.ExecuteAsync(() => _sqlContexto.SaveChangesAsync());
             }
         }

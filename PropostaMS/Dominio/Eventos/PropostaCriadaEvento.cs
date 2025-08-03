@@ -1,4 +1,4 @@
-﻿namespace PropostaMS.Dominio.Eventos
+﻿namespace Rabbit.Dominio.Eventos
 {
     public class PropostaCriadaEvento
     {

@@ -1,9 +1,6 @@
 ﻿using MassTransit;
 using Polly;
-using Polly.Retry;
-using PropostaMS.Aplicacao.Servicos;
 using RabbitMQ.Client;
-
 namespace PropostaMS.Aplicacao.Servicos
 {
     public static class RabbitMqApp
@@ -22,7 +19,8 @@ namespace PropostaMS.Aplicacao.Servicos
                 busConfigurator.AddConsumer<ClienteCriadoPropostaConsumidor>();
                 busConfigurator.AddConsumer<CriarPropostaConsumidor>();
 
-                busConfigurator.UsingRabbitMq((ctx, cfg) => {
+                busConfigurator.UsingRabbitMq((ctx, cfg) =>
+                {
                     cfg.Host(_config["RabbitConnection:host"], host =>
                     {
                         host.Username(_config["RabbitConnection:username"]);
